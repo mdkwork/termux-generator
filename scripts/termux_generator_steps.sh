@@ -107,10 +107,6 @@ patch_bootstraps() {
 
     portable_sed_i -e "s|termux-package-builder|$TERMUX_GENERATOR_CONTAINER_NAME|g" termux-packages-main/scripts/run-docker.sh
 
-    # Upstream mirror can serve a Cloudflare challenge instead of the dialog tarball.
-    portable_sed_i -e "s|https://invisible-mirror.net/archives/dialog/|https://invisible-island.net/archives/dialog/|g" \
-        termux-packages-main/packages/dialog/build.sh
-
     local bashrc="termux-packages-main/packages/bash/etc-bash.bashrc"
 
     if [[ -n "$ENABLE_SSH_SERVER" ]]; then
