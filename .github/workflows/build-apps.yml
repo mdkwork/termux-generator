@@ -1,0 +1,142 @@
+name: Build Termux apps
+
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: "Specify TERMUX_APP__PACKAGE_NAME name."
+        required: false
+      display-name:
+        description: "Specify visible app display name."
+        required: false
+      user-path:
+        description: "Specify TERMUX_APP__USER_PATH path."
+        required: false
+      type:
+        description: "Specify the Termux project to fork [f-droid, play-store]. Defaults to f-droid."
+        required: false
+      terminal:
+        description: "Build the Terminal app."
+        required: false
+        type: boolean
+        default: true
+      tasker:
+        description: "Build the Tasker addon app."
+        required: false
+        type: boolean
+        default: true
+      float:
+        description: "Build the Float addon app."
+        required: false
+        type: boolean
+        default: true
+      widget:
+        description: "Build the Widget addon app."
+        required: false
+        type: boolean
+        default: true
+      api:
+        description: "Build the API addon app."
+        required: false
+        type: boolean
+        default: true
+      boot:
+        description: "Build the Boot addon app."
+        required: false
+        type: boolean
+        default: true
+      styling:
+        description: "Build the Styling addon app."
+        required: false
+        type: boolean
+        default: true
+      gui:
+        description: "Build the GUI addon app."
+        required: false
+        type: boolean
+        default: true
+      x11:
+        description: "Build the X11 addon app."
+        required: false
+        type: boolean
+        default: true
+      plugin:
+        description: "Specify plugin."
+        required: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    env:
+      INPUT_DISPLAY_NAME: ${{ inputs.display-name }}
+    steps:
+      - name: Clone repository
+        uses: actions/checkout@v4
+      - name: Set --name
+        if: "${{ github.event.inputs.name != '' }}"
+        run: echo "TERMUX_APP__PACKAGE_NAME=--name ${{ github.event.inputs.name }}" >> $GITHUB_ENV
+      - name: Set --user-path
+        if: "${{ github.event.inputs.user-path != '' }}"
+        run: echo "TERMUX_APP__USER_PATH=--user-path ${{ github.event.inputs.user-path }}" >> $GITHUB_ENV
+      - name: Set --type
+        if: "${{ github.event.inputs.type != '' }}"
+        run: echo "TERMUX_APP_TYPE=--type ${{ github.event.inputs.type }}" >> $GITHUB_ENV
+      - name: Set --disable-terminal
+        if: "${{ github.event.inputs.terminal == 'false' }}"
+        run: echo "DISABLE_TERMINAL=--disable-terminal" >> $GITHUB_ENV
+      - name: Set --disable-tasker
+        if: "${{ github.event.inputs.tasker == 'false' }}"
+        run: echo "DISABLE_TASKER=--disable-tasker" >> $GITHUB_ENV
+      - name: Set --disable-float
+        if: "${{ github.event.inputs.float == 'false' }}"
+        run: echo "DISABLE_FLOAT=--disable-float" >> $GITHUB_ENV
+      - name: Set --disable-widget
+        if: "${{ github.event.inputs.widget == 'false' }}"
+        run: echo "DISABLE_WIDGET=--disable-widget" >> $GITHUB_ENV
+      - name: Set --disable-api
+        if: "${{ github.event.inputs.api == 'false' }}"
+        run: echo "DISABLE_API=--disable-api" >> $GITHUB_ENV
+      - name: Set --disable-boot
+        if: "${{ github.event.inputs.boot == 'false' }}"
+        run: echo "DISABLE_BOOT=--disable-boot" >> $GITHUB_ENV
+      - name: Set --disable-styling
+        if: "${{ github.event.inputs.styling == 'false' }}"
+        run: echo "DISABLE_STYLING=--disable-styling" >> $GITHUB_ENV
+      - name: Set --disable-gui
+        if: "${{ github.event.inputs.gui == 'false' }}"
+        run: echo "DISABLE_GUI=--disable-gui" >> $GITHUB_ENV
+      - name: Set --disable-x11
+        if: "${{ github.event.inputs.x11 == 'false' }}"
+        run: echo "DISABLE_X11=--disable-x11" >> $GITHUB_ENV
+      - name: Set --plugin
+        if: "${{ github.event.inputs.plugin != '' }}"
+        run: echo "PLUGIN=--plugin ${{ github.event.inputs.plugin }}" >> $GITHUB_ENV
+      - name: Build Termux apps
+        shell: bash
+        run: |
+          display_args=()
+          if [[ -n "$INPUT_DISPLAY_NAME" ]]; then
+              display_args=(--display-name "$INPUT_DISPLAY_NAME")
+          fi
+          ./build-termux.sh \
+                "${display_args[@]}" \
+                $TERMUX_APP__PACKAGE_NAME \
+                $TERMUX_APP__USER_PATH \
+                $TERMUX_APP_TYPE \
+                --disable-bootstrap \
+                $DISABLE_TERMINAL \
+                $DISABLE_TASKER \
+                $DISABLE_FLOAT \
+                $DISABLE_WIDGET \
+                $DISABLE_API \
+                $DISABLE_BOOT \
+                $DISABLE_STYLING \
+                $DISABLE_GUI \
+                $DISABLE_X11 \
+                $PLUGIN
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4.6.0
+        with:
+          name: Termux APKs
+          path: |
+            ./*.apk
