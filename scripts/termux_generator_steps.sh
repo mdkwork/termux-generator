@@ -158,7 +158,7 @@ patch_apps() {
     fi
 
     # Restore branded launcher labels after replace_termux_name() has rewritten
-    # "Termux" and "Termux:" to the custom package name. termux-x11 is excluded.
+    # "Termux" and "Termux:" to the custom package name.
     if [[ -n "${TERMUX_APP__DISPLAY_NAME:-}" && "$TERMUX_APP__DISPLAY_NAME" != "Termux" ]]; then
         local display="$TERMUX_APP__DISPLAY_NAME"
         display="${display//&/\&amp;}"
@@ -182,7 +182,7 @@ patch_apps() {
         fi
 
         for addon in termux-api termux-boot termux-float termux-gui \
-                     termux-styling termux-style termux-tasker termux-widget; do
+                     termux-styling termux-style termux-tasker termux-widget termux-x11; do
             case "$addon" in
                 termux-api)     suffix="API" ;;
                 termux-boot)    suffix="Boot" ;;
@@ -192,12 +192,14 @@ patch_apps() {
                 termux-style)   suffix="Style" ;;
                 termux-tasker)  suffix="Tasker" ;;
                 termux-widget)  suffix="Widget" ;;
+                termux-x11)     suffix="X11" ;;
             esac
 
             file=""
             for candidate in \
                 "termux-apps-main/$addon/app/src/main/res/values/strings.xml" \
-                "termux-apps-main/$addon/src/main/res/values/strings.xml"; do
+                "termux-apps-main/$addon/src/main/res/values/strings.xml" \
+                "termux-apps-main/$addon/lorie/src/main/res/values/strings.xml"; do
                 [[ -f "$candidate" ]] && { file="$candidate"; break; }
             done
             [[ -z "$file" ]] && continue
@@ -206,7 +208,7 @@ patch_apps() {
                 s{\Q$ENV{PACKAGE}\E:}{$ENV{NAME}:}g;
                 s{(<!ENTITY\s+TERMUX_APP_NAME\s+")[^"]*(">)}{${1}$ENV{NAME}${2}};
                 s{(<!ENTITY\s+TERMUX_[A-Z0-9_]+_APP_NAME\s+")[^"]*(">)}{${1}$ENV{LABEL}${2}};
-                s{(<string name="(?:app_name|application_name)">)[^<]*(</string>)}{${1}$ENV{LABEL}${2}};
+                s{(<string name="(?:app_name|application_name|lorie_app_name)">)[^<]*(</string>)}{${1}$ENV{LABEL}${2}};
             ' "$file"
         done
     fi
