@@ -207,6 +207,37 @@ patch_apps() {
                 s{(<string name="(?:app_name|application_name|lorie_app_name)">)[^<]*(</string>)}{${1}$ENV{LABEL}${2}};
             ' "$file"
         done
+
+        # replace_termux_name() also mangles Java/Kotlin constants used for notification
+        # titles and channel names (they become the package name). Restore them.
+        local java_display="$TERMUX_APP__DISPLAY_NAME"
+        java_display="${java_display//\\/\\\\}"
+        java_display="${java_display//\"/\\\"}"
+
+        local constants_file
+        constants_file=$(find termux-apps-main/termux-app -name TermuxConstants.java -path '*/shared/termux/TermuxConstants.java' | head -n 1)
+        if [[ -n "$constants_file" ]]; then
+            NAME="$java_display" PACKAGE="$TERMUX_APP__PACKAGE_NAME" perl -pi -e '
+                s{(TERMUX_APP_NAME\s*=\s*")[^"]*(")}{${1}$ENV{NAME}${2}};
+                s{(TERMUX_(?:[A-Z0-9]+_)?APP_NAME\s*=\s*")\Q$ENV{PACKAGE}\E:([^"]*")}{$1$ENV{NAME}:$2}g;
+            ' "$constants_file"
+        fi
+
+        local gui_service
+        gui_service=$(find termux-apps-main/termux-gui -name GUIService.kt 2>/dev/null | head -n 1)
+        if [[ -n "$gui_service" ]]; then
+            NAME="$java_display" PACKAGE="$TERMUX_APP__PACKAGE_NAME" perl -pi -e '
+                s{setContentTitle\("\Q$ENV{PACKAGE}\E:GUI"\)}{setContentTitle("$ENV{NAME}:GUI")}g;
+            ' "$gui_service"
+        fi
+
+        local x11_app
+        x11_app=$(find termux-apps-main/termux-x11 -name LorieApp.java 2>/dev/null | head -n 1)
+        if [[ -n "$x11_app" ]]; then
+            NAME="$java_display" PACKAGE="$TERMUX_APP__PACKAGE_NAME" perl -pi -e '
+                s{setContentTitle\("\Q$ENV{PACKAGE}\E:X11"\)}{setContentTitle("$ENV{NAME}:X11")}g;
+            ' "$x11_app"
+        fi
     fi
 }
 
