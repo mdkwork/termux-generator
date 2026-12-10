@@ -28,32 +28,35 @@ on:
         description: "Extra packages to add to the bootstrap, comma-separated (e.g. git,python,nodejs)."
         required: false
         type: string
+
       # ---------- Bootstrap Architectures ----------
-architecture-all:
-  description: "Build all architectures (aarch64, arm, x86_64, i686). Checking any individual box below overrides this."
-  required: false
-  type: boolean
-  default: true
-architecture-aarch64:
-  description: "Build aarch64 (ARM64)."
-  required: false
-  type: boolean
-  default: false
-architecture-arm:
-  description: "Build arm (ARMv7)."
-  required: false
-  type: boolean
-  default: false
-architecture-x86_64:
-  description: "Build x86_64."
-  required: false
-  type: boolean
-  default: false
-architecture-i686:
-  description: "Build i686 (x86 32-bit)."
-  required: false
-  type: boolean
-  default: false
+      architecture-all:
+        description: "Build all architectures (aarch64, arm, x86_64, i686). Checking any individual box below overrides this."
+        required: false
+        type: boolean
+        default: true
+      architecture-aarch64:
+        description: "Build aarch64 (ARM64)."
+        required: false
+        type: boolean
+        default: false
+      architecture-arm:
+        description: "Build arm (ARMv7)."
+        required: false
+        type: boolean
+        default: false
+      architecture-x86_64:
+        description: "Build x86_64."
+        required: false
+        type: boolean
+        default: false
+      architecture-i686:
+        description: "Build i686 (x86 32-bit)."
+        required: false
+        type: boolean
+        default: false
+
+      # ---------- Options ----------
       bootstrap-second-stage:
         description: "Run termux-bootstrap-second-stage.sh after the first bootstrap launch (f-droid only)."
         required: false
@@ -136,77 +139,120 @@ jobs:
     steps:
       - name: Clone repository
         uses: actions/checkout@v4
+
       - name: Set --add
         if: "${{ inputs.add != '' }}"
         run: echo "ADDITIONAL_PACKAGES=--add ${{ inputs.add }}" >> $GITHUB_ENV
+
       - name: Set --name
         if: "${{ inputs.name != '' }}"
         run: echo "TERMUX_APP__PACKAGE_NAME=--name ${{ inputs.name }}" >> $GITHUB_ENV
+
       - name: Set --user-path
         if: "${{ inputs.user-path != '' }}"
         run: echo "TERMUX_APP__USER_PATH=--user-path ${{ inputs.user-path }}" >> $GITHUB_ENV
+
       - name: Set --type
         if: "${{ inputs.type != '' }}"
         run: echo "TERMUX_APP_TYPE=--type ${{ inputs.type }}" >> $GITHUB_ENV
-      - name: Set --architectures
-        if: "${{ inputs.architectures != '' }}"
-        run: echo "BOOTSTRAP_ARCHITECTURES=--architectures ${{ inputs.architectures }}" >> $GITHUB_ENV
+
+      # (Removed the obsolete "Set --architectures" step)
+
       - name: Set --disable-bootstrap-second-stage
         if: "${{ inputs.bootstrap-second-stage == 'false' }}"
         run: echo "DISABLE_BOOTSTRAP_SECOND_STAGE=--disable-bootstrap-second-stage" >> $GITHUB_ENV
+
       - name: Set --enable-ssh-server
         if: "${{ inputs.ssh-server == 'true' }}"
         run: echo "ENABLE_SSH_SERVER=--enable-ssh-server" >> $GITHUB_ENV
+
       - name: Set --disable-bootstrap
         if: "${{ inputs.bootstrap == 'false' }}"
         run: echo "DISABLE_BOOTSTRAP=--disable-bootstrap" >> $GITHUB_ENV
+
       - name: Set --disable-terminal
         if: "${{ inputs.terminal == 'false' }}"
         run: echo "DISABLE_TERMINAL=--disable-terminal" >> $GITHUB_ENV
+
       - name: Set --disable-tasker
         if: "${{ inputs.tasker == 'false' }}"
         run: echo "DISABLE_TASKER=--disable-tasker" >> $GITHUB_ENV
+
       - name: Set --disable-float
         if: "${{ inputs.float == 'false' }}"
         run: echo "DISABLE_FLOAT=--disable-float" >> $GITHUB_ENV
+
       - name: Set --disable-widget
         if: "${{ inputs.widget == 'false' }}"
         run: echo "DISABLE_WIDGET=--disable-widget" >> $GITHUB_ENV
+
       - name: Set --disable-api
         if: "${{ inputs.api == 'false' }}"
         run: echo "DISABLE_API=--disable-api" >> $GITHUB_ENV
+
       - name: Set --disable-boot
         if: "${{ inputs.boot == 'false' }}"
         run: echo "DISABLE_BOOT=--disable-boot" >> $GITHUB_ENV
+
       - name: Set --disable-styling
         if: "${{ inputs.styling == 'false' }}"
         run: echo "DISABLE_STYLING=--disable-styling" >> $GITHUB_ENV
+
       - name: Set --disable-gui
         if: "${{ inputs.gui == 'false' }}"
         run: echo "DISABLE_GUI=--disable-gui" >> $GITHUB_ENV
+
       - name: Set --disable-x11
         if: "${{ inputs.x11 == 'false' }}"
         run: echo "DISABLE_X11=--disable-x11" >> $GITHUB_ENV
+
       - name: Set --plugin
         if: "${{ inputs.plugin != '' }}"
         run: echo "PLUGIN=--plugin ${{ inputs.plugin }}" >> $GITHUB_ENV
+
       - name: Build Termux
         shell: bash
         env:
           INPUT_DISPLAY_NAME: ${{ inputs.display-name }}
+          IN_ARCH_ALL:        ${{ inputs.architecture-all }}
+          IN_ARCH_AARCH64:    ${{ inputs.architecture-aarch64 }}
+          IN_ARCH_ARM:        ${{ inputs.architecture-arm }}
+          IN_ARCH_X86_64:     ${{ inputs.architecture-x86_64 }}
+          IN_ARCH_I686:       ${{ inputs.architecture-i686 }}
         run: |
           display_args=()
           if [[ -n "$INPUT_DISPLAY_NAME" ]]; then
               display_args=(--display-name "$INPUT_DISPLAY_NAME")
           fi
-          echo "Build args: ${display_args[*]} $ADDITIONAL_PACKAGES $TERMUX_APP__PACKAGE_NAME $TERMUX_APP__USER_PATH $TERMUX_APP_TYPE $BOOTSTRAP_ARCHITECTURES $DISABLE_BOOTSTRAP_SECOND_STAGE $ENABLE_SSH_SERVER $DISABLE_BOOTSTRAP $DISABLE_TERMINAL $DISABLE_TASKER $DISABLE_FLOAT $DISABLE_WIDGET $DISABLE_API $DISABLE_BOOT $DISABLE_STYLING $DISABLE_GUI $DISABLE_X11 $PLUGIN"
+
+          # --- Process Architectures ---
+          archs=()
+          # If individual boxes are checked, they win over 'all'
+          if [[ "$IN_ARCH_AARCH64" == "true" || "$IN_ARCH_ARM" == "true" || "$IN_ARCH_X86_64" == "true" || "$IN_ARCH_I686" == "true" ]]; then
+              [[ "$IN_ARCH_AARCH64" == "true" ]] && archs+=("aarch64")
+              [[ "$IN_ARCH_ARM"     == "true" ]] && archs+=("arm")
+              [[ "$IN_ARCH_X86_64"  == "true" ]] && archs+=("x86_64")
+              [[ "$IN_ARCH_I686"    == "true" ]] && archs+=("i686")
+          elif [[ "$IN_ARCH_ALL" == "true" ]]; then
+              archs=("aarch64" "arm" "x86_64" "i686")
+          else
+              echo "::error::No architectures selected. Check 'all' or pick individual architectures."
+              exit 1
+          fi
+
+          # Join array with commas
+          ARCH_STRING=$(IFS=,; echo "${archs[*]}")
+          echo "Selected architectures: $ARCH_STRING"
+
+          echo "Build args: ${display_args[*]} --architectures $ARCH_STRING $ADDITIONAL_PACKAGES $TERMUX_APP__PACKAGE_NAME $TERMUX_APP__USER_PATH $TERMUX_APP_TYPE $DISABLE_BOOTSTRAP_SECOND_STAGE $ENABLE_SSH_SERVER $DISABLE_BOOTSTRAP $DISABLE_TERMINAL $DISABLE_TASKER $DISABLE_FLOAT $DISABLE_WIDGET $DISABLE_API $DISABLE_BOOT $DISABLE_STYLING $DISABLE_GUI $DISABLE_X11 $PLUGIN"
+
           ./build-termux.sh \
                 "${display_args[@]}" \
+                --architectures "$ARCH_STRING" \
                 $ADDITIONAL_PACKAGES \
                 $TERMUX_APP__PACKAGE_NAME \
                 $TERMUX_APP__USER_PATH \
                 $TERMUX_APP_TYPE \
-                $BOOTSTRAP_ARCHITECTURES \
                 $DISABLE_BOOTSTRAP_SECOND_STAGE \
                 $ENABLE_SSH_SERVER \
                 $DISABLE_BOOTSTRAP \
@@ -220,6 +266,7 @@ jobs:
                 $DISABLE_GUI \
                 $DISABLE_X11 \
                 $PLUGIN
+
       - name: Upload artifacts
         uses: actions/upload-artifact@v4.6.0
         with:
