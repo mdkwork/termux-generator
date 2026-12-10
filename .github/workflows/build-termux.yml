@@ -3,231 +3,173 @@ name: Generate Termux application
 on:
   workflow_dispatch:
     inputs:
-      # ---------- Identity ----------
-      package-name:
-        description: "Android application ID (e.g. com.example.termux). Defaults to 'com.termux'."
+      add:
+        description: "Include additional packages in bootstrap (comma-separated)."
         required: false
         type: string
-      app-label:
-        description: "Launcher/Recents name (e.g. 'MyTermux'). Defaults to 'Termux'."
+      name:
+        description: "Specify TERMUX_APP__PACKAGE_NAME."
         required: false
         type: string
-      data-path:
-        description: "Absolute base data directory (default /data/data)."
+      display-name:
+        description: "Specify visible app display name."
         required: false
         type: string
-      project-type:
-        description: "Termux project source to fork."
+      user-path:
+        description: "Specify TERMUX_APP__USER_PATH path."
+        required: false
+        type: string
+      type:
+        description: "Termux project to fork."
         required: false
         type: choice
         options: [f-droid, play-store]
         default: f-droid
+      architectures:
+        description: "Bootstrap architectures (comma-separated) [aarch64,arm,x86_64,i686]."
+        required: false
+        type: string
+      bootstrap-second-stage:
+        description: "Automatically execute termux-bootstrap-second-stage.sh."
+        required: false
+        type: boolean
+        default: true
+      ssh-server:
+        description: "Bundle an SSH server with default password 'changeme'."
+        required: false
+        type: boolean
+        default: false
+      bootstrap:
+        description: "Build the bootstrap(s)."
+        required: false
+        type: boolean
+        default: true
+      terminal:
+        description: "Build the Terminal app."
+        required: false
+        type: boolean
+        default: true
+      tasker:
+        description: "Build the Tasker addon app."
+        required: false
+        type: boolean
+        default: true
+      float:
+        description: "Build the Float addon app."
+        required: false
+        type: boolean
+        default: true
+      widget:
+        description: "Build the Widget addon app."
+        required: false
+        type: boolean
+        default: true
+      api:
+        description: "Build the API addon app."
+        required: false
+        type: boolean
+        default: true
+      boot:
+        description: "Build the Boot addon app."
+        required: false
+        type: boolean
+        default: true
+      styling:
+        description: "Build the Styling addon app."
+        required: false
+        type: boolean
+        default: true
+      gui:
+        description: "Build the GUI addon app."
+        required: false
+        type: boolean
+        default: true
+      x11:
+        description: "Build the X11 addon app."
+        required: false
+        type: boolean
+        default: true
       plugin:
-        description: "Plugin folder to apply (see plugins/ directory). Leave empty for none."
+        description: "Specify plugin."
         required: false
         type: string
 
-      # ---------- Bootstrap ----------
-      extra-packages:
-        description: "Extra packages to add to bootstrap, comma-separated (e.g. git,python,nodejs)."
-        required: false
-        type: string
-      enable-ssh:
-        description: "Bundle SSH server with password 'changeme' (f-droid only)."
-        required: false
-        type: boolean
-        default: false
-      second-stage:
-        description: "Run termux-bootstrap-second-stage.sh after first launch (f-droid only)."
-        required: false
-        type: boolean
-        default: true
-
-      # ---------- Architectures ----------
-      arch-all:
-        description: "Build all architectures (aarch64, arm, x86_64, i686)."
-        required: false
-        type: boolean
-        default: true
-      arch-aarch64:
-        description: "Build aarch64 (ARM64). Overrides 'all'."
-        required: false
-        type: boolean
-        default: false
-      arch-arm:
-        description: "Build arm (ARMv7). Overrides 'all'."
-        required: false
-        type: boolean
-        default: false
-      arch-x86_64:
-        description: "Build x86_64. Overrides 'all'."
-        required: false
-        type: boolean
-        default: false
-      arch-i686:
-        description: "Build i686 (x86 32-bit). Overrides 'all'."
-        required: false
-        type: boolean
-        default: false
-
-      # ---------- Components ----------
-      build-bootstrap:
-        description: "Build bootstrap archives."
-        required: false
-        type: boolean
-        default: true
-      build-terminal:
-        description: "Build Terminal app."
-        required: false
-        type: boolean
-        default: true
-      build-api:
-        description: "Build API add-on app."
-        required: false
-        type: boolean
-        default: true
-      build-boot:
-        description: "Build Boot add-on app."
-        required: false
-        type: boolean
-        default: true
-      build-float:
-        description: "Build Float add-on app."
-        required: false
-        type: boolean
-        default: true
-      build-gui:
-        description: "Build GUI add-on app."
-        required: false
-        type: boolean
-        default: true
-      build-styling:
-        description: "Build Styling add-on app."
-        required: false
-        type: boolean
-        default: true
-      build-tasker:
-        description: "Build Tasker add-on app."
-        required: false
-        type: boolean
-        default: true
-      build-widget:
-        description: "Build Widget add-on app."
-        required: false
-        type: boolean
-        default: true
-      build-x11:
-        description: "Build X11 add-on app."
-        required: false
-        type: boolean
-        default: true
+permissions:
+  contents: read
 
 concurrency:
-  group: build-termux-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 360
-    permissions:
-      contents: read
-    
     steps:
       - name: Clone repository
         uses: actions/checkout@v4
 
-      - name: Assemble build arguments
-        shell: bash
-        env:
-          IN_PKG:          ${{ inputs.package-name }}
-          IN_LABEL:        ${{ inputs.app-label }}
-          IN_PATH:         ${{ inputs.data-path }}
-          IN_TYPE:         ${{ inputs.project-type }}
-          IN_PLUGIN:       ${{ inputs.plugin }}
-          IN_PACKAGES:     ${{ inputs.extra-packages }}
-          IN_SSH:          ${{ inputs.enable-ssh }}
-          IN_2ND_STAGE:    ${{ inputs.second-stage }}
-          IN_ALL:          ${{ inputs.arch-all }}
-          IN_AARCH64:      ${{ inputs.arch-aarch64 }}
-          IN_ARM:          ${{ inputs.arch-arm }}
-          IN_X86:          ${{ inputs.arch-x86_64 }}
-          IN_I686:         ${{ inputs.arch-i686 }}
-          IN_B_BOOTSTRAP:  ${{ inputs.build-bootstrap }}
-          IN_B_TERMINAL:   ${{ inputs.build-terminal }}
-          IN_B_API:        ${{ inputs.build-api }}
-          IN_B_BOOT:       ${{ inputs.build-boot }}
-          IN_B_FLOAT:      ${{ inputs.build-float }}
-          IN_B_GUI:        ${{ inputs.build-gui }}
-          IN_B_STYLING:    ${{ inputs.build-styling }}
-          IN_B_TASKER:     ${{ inputs.build-tasker }}
-          IN_B_WIDGET:     ${{ inputs.build-widget }}
-          IN_B_X11:        ${{ inputs.build-x11 }}
-        run: |
-          set -euo pipefail
-
-          # 1. Validate Architectures
-          archs=()
-          if [[ "$IN_AARCH64" == "true" || "$IN_ARM" == "true" || "$IN_X86" == "true" || "$IN_I686" == "true" ]]; then
-              # Individual selections override 'all'
-              [[ "$IN_AARCH64" == "true" ]] && archs+=("aarch64")
-              [[ "$IN_ARM"     == "true" ]] && archs+=("arm")
-              [[ "$IN_X86"     == "true" ]] && archs+=("x86_64")
-              [[ "$IN_I686"    == "true" ]] && archs+=("i686")
-          elif [[ "$IN_ALL" == "true" ]]; then
-              archs=("aarch64" "arm" "x86_64" "i686")
-          else
-              echo "::error::No architectures selected. Check 'all' or pick individual architectures."
-              exit 1
-          fi
-          ARCH_STRING=$(IFS=,; echo "${archs[*]}")
-
-          # 2. Build the argument array safely (handles spaces in names)
-          args=()
-          [[ -n "$IN_PKG" ]]      && args+=("--name" "$IN_PKG")
-          [[ -n "$IN_LABEL" ]]    && args+=("--display-name" "$IN_LABEL")
-          [[ -n "$IN_PATH" ]]     && args+=("--user-path" "$IN_PATH")
-          [[ -n "$IN_TYPE" ]]     && args+=("--type" "$IN_TYPE")
-          [[ -n "$IN_PLUGIN" ]]   && args+=("--plugin" "$IN_PLUGIN")
-          [[ -n "$IN_PACKAGES" ]] && args+=("--add" "$IN_PACKAGES")
-          
-          args+=("--architectures" "$ARCH_STRING")
-
-          [[ "$IN_SSH" == "true" ]]         && args+=("--enable-ssh-server")
-          [[ "$IN_2ND_STAGE" == "false" ]]  && args+=("--disable-bootstrap-second-stage")
-          [[ "$IN_B_BOOTSTRAP" == "false" ]]&& args+=("--disable-bootstrap")
-          [[ "$IN_B_TERMINAL" == "false" ]] && args+=("--disable-terminal")
-          [[ "$IN_B_API" == "false" ]]      && args+=("--disable-api")
-          [[ "$IN_B_BOOT" == "false" ]]     && args+=("--disable-boot")
-          [[ "$IN_B_FLOAT" == "false" ]]    && args+=("--disable-float")
-          [[ "$IN_B_GUI" == "false" ]]      && args+=("--disable-gui")
-          [[ "$IN_B_STYLING" == "false" ]]  && args+=("--disable-styling")
-          [[ "$IN_B_TASKER" == "false" ]]   && args+=("--disable-tasker")
-          [[ "$IN_B_WIDGET" == "false" ]]   && args+=("--disable-widget")
-          [[ "$IN_B_X11" == "false" ]]      && args+=("--disable-x11")
-
-          # 3. Export safely for the next step
-          # printf %q ensures arguments with spaces (like display names) are quoted safely.
-          {
-            echo "BUILD_CMD<<EOF"
-            printf '%q ' "./build-termux.sh" "${args[@]}"
-            echo
-            echo "EOF"
-          } >> "$GITHUB_ENV"
-
-          echo "Will execute: ./build-termux.sh ${args[*]}"
-
       - name: Build Termux
         shell: bash
-        run: $BUILD_CMD
+        env:
+          INPUT_ADD:               ${{ inputs.add }}
+          INPUT_NAME:              ${{ inputs.name }}
+          INPUT_DISPLAY_NAME:      ${{ inputs.display-name }}
+          INPUT_USER_PATH:         ${{ inputs.user-path }}
+          INPUT_TYPE:              ${{ inputs.type }}
+          INPUT_ARCHITECTURES:     ${{ inputs.architectures }}
+          INPUT_BOOTSTRAP_2ND:     ${{ inputs.bootstrap-second-stage }}
+          INPUT_SSH_SERVER:        ${{ inputs.ssh-server }}
+          INPUT_BOOTSTRAP:         ${{ inputs.bootstrap }}
+          INPUT_TERMINAL:          ${{ inputs.terminal }}
+          INPUT_TASKER:            ${{ inputs.tasker }}
+          INPUT_FLOAT:             ${{ inputs.float }}
+          INPUT_WIDGET:            ${{ inputs.widget }}
+          INPUT_API:               ${{ inputs.api }}
+          INPUT_BOOT:              ${{ inputs.boot }}
+          INPUT_STYLING:           ${{ inputs.styling }}
+          INPUT_GUI:               ${{ inputs.gui }}
+          INPUT_X11:               ${{ inputs.x11 }}
+          INPUT_PLUGIN:            ${{ inputs.plugin }}
+        run: |
+          set -euo pipefail
+          args=()
+
+          # ---- value-carrying flags (only when non-empty) ----
+          [[ -n "${INPUT_ADD:-}"           ]] && args+=(--add           "$INPUT_ADD")
+          [[ -n "${INPUT_NAME:-}"          ]] && args+=(--name          "$INPUT_NAME")
+          [[ -n "${INPUT_DISPLAY_NAME:-}"  ]] && args+=(--display-name  "$INPUT_DISPLAY_NAME")
+          [[ -n "${INPUT_USER_PATH:-}"     ]] && args+=(--user-path     "$INPUT_USER_PATH")
+          [[ -n "${INPUT_TYPE:-}"          ]] && args+=(--type          "$INPUT_TYPE")
+          [[ -n "${INPUT_ARCHITECTURES:-}" ]] && args+=(--architectures "$INPUT_ARCHITECTURES")
+          [[ -n "${INPUT_PLUGIN:-}"        ]] && args+=(--plugin        "$INPUT_PLUGIN")
+
+          # ---- boolean toggles (preserve original semantics) ----
+          [[ "${INPUT_BOOTSTRAP_2ND:-true}" == "false" ]] && args+=(--disable-bootstrap-second-stage)
+          [[ "${INPUT_SSH_SERVER:-false}"   == "true"  ]] && args+=(--enable-ssh-server)
+          [[ "${INPUT_BOOTSTRAP:-true}"     == "false" ]] && args+=(--disable-bootstrap)
+          [[ "${INPUT_TERMINAL:-true}"      == "false" ]] && args+=(--disable-terminal)
+          [[ "${INPUT_TASKER:-true}"        == "false" ]] && args+=(--disable-tasker)
+          [[ "${INPUT_FLOAT:-true}"         == "false" ]] && args+=(--disable-float)
+          [[ "${INPUT_WIDGET:-true}"        == "false" ]] && args+=(--disable-widget)
+          [[ "${INPUT_API:-true}"           == "false" ]] && args+=(--disable-api)
+          [[ "${INPUT_BOOT:-true}"          == "false" ]] && args+=(--disable-boot)
+          [[ "${INPUT_STYLING:-true}"       == "false" ]] && args+=(--disable-styling)
+          [[ "${INPUT_GUI:-true}"           == "false" ]] && args+=(--disable-gui)
+          [[ "${INPUT_X11:-true}"           == "false" ]] && args+=(--disable-x11)
+
+          printf 'Resolved command: ./build-termux.sh'
+          for a in "${args[@]}"; do printf ' %q' "$a"; done
+          printf '\n'
+
+          ./build-termux.sh "${args[@]}"
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4.6.0
         with:
-          name: Termux APKs or bootstraps
-          if-no-files-found: error
-          retention-days: 7
+          name: termux-build-${{ github.run_number }}-${{ github.run_attempt }}
           path: |
             ./*.apk
             ./*.zip
             ./*.xz
+          if-no-files-found: error
+          retention-days: 14
