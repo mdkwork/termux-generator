@@ -218,9 +218,9 @@ done
 
 TERMUX_GENERATOR_CONTAINER_NAME="$TERMUX_APP__PACKAGE_NAME-$TERMUX_APP_TYPE-package-builder"
 
+check_names
+
 if [ -z "${DO_NOT_CLEAN}" ]; then
-    # Validierung und Ausführung
-    check_names
     clean_docker
     clean_artifacts
     download
