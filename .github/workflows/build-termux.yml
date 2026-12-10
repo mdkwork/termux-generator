@@ -31,7 +31,9 @@ on:
       architectures:
         description: "Bootstrap architectures, comma-separated. Allowed: aarch64, arm, x86_64, i686. Leave empty for the default set (all four for f-droid; three for play-store)."
         required: false
-        type: string
+        type: choice
+        options: [aarch64, arm, x86_64, i686, all]
+        default: all
       bootstrap-second-stage:
         description: "Run termux-bootstrap-second-stage.sh after the first bootstrap launch (f-droid only)."
         required: false
