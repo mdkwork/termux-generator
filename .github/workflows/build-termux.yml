@@ -4,29 +4,29 @@ on:
   workflow_dispatch:
     inputs:
       add:
-        description: "Include additional packages in bootstrap (comma-separated)."
+        description: "Include additional packages in the bootstrap (comma-separated)."
         required: false
         type: string
       name:
-        description: "Specify TERMUX_APP__PACKAGE_NAME."
+        description: "Specify the TERMUX_APP__PACKAGE_NAME."
         required: false
         type: string
       display-name:
-        description: "Specify visible app display name."
+        description: "Specify the visible app display name."
         required: false
         type: string
       user-path:
-        description: "Specify TERMUX_APP__USER_PATH path."
+        description: "Specify the TERMUX_APP__USER_PATH value."
         required: false
         type: string
       type:
-        description: "Termux project to fork."
+        description: "Specify the Termux project variant to fork."
         required: false
         type: choice
         options: [f-droid, play-store]
         default: f-droid
       architectures:
-        description: "Bootstrap architectures (comma-separated) [aarch64,arm,x86_64,i686]."
+        description: "Specify the bootstrap architectures to include (comma-separated): aarch64, arm, x86_64, i686."
         required: false
         type: string
       bootstrap-second-stage:
@@ -35,7 +35,7 @@ on:
         type: boolean
         default: true
       ssh-server:
-        description: "Bundle an SSH server with default password 'changeme'."
+        description: "Bundle an SSH server with the default password 'changeme'."
         required: false
         type: boolean
         default: false
@@ -90,7 +90,7 @@ on:
         type: boolean
         default: true
       plugin:
-        description: "Specify plugin."
+        description: "Specify the plugin to enable."
         required: false
         type: string
 
