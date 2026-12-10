@@ -28,12 +28,32 @@ on:
         description: "Extra packages to add to the bootstrap, comma-separated (e.g. git,python,nodejs)."
         required: false
         type: string
-      architectures:
-        description: "Bootstrap architectures, comma-separated. Allowed: aarch64, arm, x86_64, i686. Leave empty for the default set (all four for f-droid; three for play-store)."
-        required: false
-        type: choice
-        options: [aarch64, arm, x86_64, i686, all]
-        default: all
+      # ---------- Bootstrap Architectures ----------
+architecture-all:
+  description: "Build all architectures (aarch64, arm, x86_64, i686). Checking any individual box below overrides this."
+  required: false
+  type: boolean
+  default: true
+architecture-aarch64:
+  description: "Build aarch64 (ARM64)."
+  required: false
+  type: boolean
+  default: false
+architecture-arm:
+  description: "Build arm (ARMv7)."
+  required: false
+  type: boolean
+  default: false
+architecture-x86_64:
+  description: "Build x86_64."
+  required: false
+  type: boolean
+  default: false
+architecture-i686:
+  description: "Build i686 (x86 32-bit)."
+  required: false
+  type: boolean
+  default: false
       bootstrap-second-stage:
         description: "Run termux-bootstrap-second-stage.sh after the first bootstrap launch (f-droid only)."
         required: false
