@@ -1,5 +1,5 @@
 diff --git a/scripts/build-bootstraps.sh b/scripts/build-bootstraps.sh
-index 53bb59d..e1e55fb 100755
+index ed77176..e1e55fb 100755
 --- a/scripts/build-bootstraps.sh
 +++ b/scripts/build-bootstraps.sh
 @@ -422,55 +422,7 @@ main() {
@@ -13,7 +13,7 @@ index 53bb59d..e1e55fb 100755
 -
 -		# Core utilities.
 -		PACKAGES+=("bash") # Used by `termux-bootstrap-second-stage.sh`
--		PACKAGES+=("bzip2")
+-		PACKAGES+=("libbz2")
 -		if ! ${BOOTSTRAP_ANDROID10_COMPATIBLE}; then
 -			PACKAGES+=("command-not-found")
 -		else

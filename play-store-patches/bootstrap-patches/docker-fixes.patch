@@ -1,6 +1,8 @@
---- a/scripts/build/toolchain/termux_setup_toolchain_29.sh
-+++ b/scripts/build/toolchain/termux_setup_toolchain_29.sh
-@@ -133,7 +133,7 @@ termux_setup_toolchain_29() {
+diff --git a/scripts/build/toolchain/termux_setup_toolchain_30.sh b/scripts/build/toolchain/termux_setup_toolchain_30.sh
+index c32ddb5..df6faf4 100644
+--- a/scripts/build/toolchain/termux_setup_toolchain_30.sh
++++ b/scripts/build/toolchain/termux_setup_toolchain_30.sh
+@@ -128,7 +128,7 @@ termux_setup_toolchain_30() {
  	[ -d "${TERMUX_STANDALONE_TOOLCHAIN}-work" ] || mkdir -p "${TERMUX_STANDALONE_TOOLCHAIN}-work"
  
  
@@ -9,7 +11,7 @@
  		fuse-overlayfs \
  			"${TERMUX_STANDALONE_TOOLCHAIN}" \
  			-o lowerdir="${NDK}/toolchains/llvm/prebuilt/linux-x86_64" \
-@@ -145,12 +146,17 @@ termux_setup_toolchain_29() {
+@@ -140,12 +140,15 @@ termux_setup_toolchain_30() {
  		return
  	fi
  
@@ -22,11 +24,35 @@
  		_NDK_ARCHNAME=x86
  	fi
 +	cp "$NDK/toolchains/llvm/prebuilt/linux-x86_64" "${TERMUX_STANDALONE_TOOLCHAIN}" -r
-+	cp "$NDK/source.properties" "${TERMUX_STANDALONE_TOOLCHAIN}"
-+
+ 	cp $NDK/source.properties $TERMUX_STANDALONE_TOOLCHAIN/
  	# Remove android-support header wrapping not needed on android-21:
  	rm -Rf $TERMUX_STANDALONE_TOOLCHAIN/sysroot/usr/local
+diff --git a/scripts/free-space.sh b/scripts/free-space.sh
+index e1705bc..f485b0a 100755
+--- a/scripts/free-space.sh
++++ b/scripts/free-space.sh
+@@ -17,7 +17,7 @@ else
+ 		dpkg -l |
+ 			grep '^ii' |
+ 			awk '{ print $2 }' |
+-			grep -P '(ant|aspnetcore|cabal-|clang|cpp-|dotnet-|g\+\+-|gcc-12|gcc-13|gcc-14|gcc-15|gfortran-|ghc-|google-cloud-cli|grub-|grub2-|liblldb-|liblua|libmono|llvm|mecab|mesa-|mongodb-|mysql-|netstandard-|postgresql-|python3|ruby-|shim-signed|temurin-)'
++			grep -P '(ant|aspnetcore|cabal-|clang|cpp-|dotnet-|g\+\+-|gcc-12|gcc-13|gcc-14|gcc-15|gfortran-|ghc-|google-cloud-cli|grub-|grub2-|liblldb-|liblua|libmono|llvm|mecab|mesa-|mongodb-|mysql-|netstandard-|postgresql-|python3|ruby-|shim-signed)'
+ 	)
  
+ 	sudo apt purge -yq \
+@@ -39,7 +39,10 @@ else
+ 	sudo rm -rf /opt/ghc /opt/az /opt/hostedtoolcache /opt/actionarchivecache /opt/runner-cache
+ 	sudo rm -rf /opt/pipx /usr/share/dotnet /usr/share/swift /usr/share/miniconda /usr/share/az_* /usr/share/gradle-* /usr/share/java /home/runner/.rustup
+ 	sudo rm -rf /etc/skel /home/packer /home/linuxbrew
++	sudo mv /usr/local/lib/android "$HOME"
+ 	sudo rm -rf /usr/local /usr/src/
++	sudo mkdir -p /usr/local/lib
++	sudo mv "$HOME/android" /usr/local/lib/
+ 
+ 	# https://github.com/actions/runner-images/issues/709#issuecomment-612569242
+ 	sudo rm -rf "$AGENT_TOOLSDIRECTORY"
+diff --git a/scripts/run-docker.sh b/scripts/run-docker.sh
+index 8ceed40..08f3130 100755
 --- a/scripts/run-docker.sh
 +++ b/scripts/run-docker.sh
 @@ -92,7 +92,7 @@ if [ "$UNAME" = Darwin ]; then
@@ -39,13 +65,13 @@
  
  if [ "${CI:-}" = "true" ]; then
 @@ -138,6 +138,7 @@ if [ -z "$APPARMOR_PARSER" ] || ! $SUDO aa-status --enabled; then
-        echo "         Avoid executing untrusted code in the container"
-        APPARMOR_PARSER=""
+ 	echo "         Avoid executing untrusted code in the container"
+ 	APPARMOR_PARSER=""
  fi
 +APPARMOR_PARSER=""
  
  load_apparmor_profile() {
-        local profile_path="$1"
+ 	local profile_path="$1"
 @@ -195,6 +196,7 @@ if ! $SUDO docker container inspect $CONTAINER_NAME > /dev/null 2>&1; then
  		--init \
  		--name $CONTAINER_NAME \
@@ -54,25 +80,3 @@
  		$SEC_OPT \
  		--tty \
  		$TERMUX_DOCKER_RUN_EXTRA_ARGS \
-+++ a/scripts/free-space.sh
-+++ b/scripts/free-space.sh
-@@ -16,7 +16,7 @@ else
- 		dpkg -l |
- 			grep '^ii' |
- 			awk '{ print $2 }' |
--			grep -P '(mecab|linux-azure-tools-|aspnetcore|liblldb-|netstandard-|llvm|clang|gcc-12|gcc-13|cpp-|g\+\+-|temurin-|gfortran-|mysql-|google-cloud-cli|postgresql-|cabal-|dotnet-|ghc-|mongodb-|libmono|mesa-|ant|liblua|python3|grub2-|grub-|shim-signed)'
-+			grep -P '(mecab|linux-azure-tools-|aspnetcore|liblldb-|netstandard-|llvm|clang|gcc-12|gcc-13|cpp-|g\+\+-|gfortran-|mysql-|google-cloud-cli|postgresql-|cabal-|dotnet-|ghc-|mongodb-|libmono|mesa-|ant|liblua|python3|grub2-|grub-|shim-signed)'
- 	)
- 
- 	sudo apt purge -yq \
-@@ -41,7 +41,10 @@ else
- 	sudo rm -rf /opt/ghc /opt/az /opt/hostedtoolcache /opt/actionarchivecache /opt/runner-cache
- 	sudo rm -rf /opt/pipx /usr/share/dotnet /usr/share/swift /usr/share/miniconda /usr/share/az_* /usr/share/gradle-* /usr/share/java /home/runner/.rustup
- 	sudo rm -rf /etc/skel /home/packer /home/linuxbrew
-+	sudo mv /usr/local/lib/android "$HOME"
- 	sudo rm -rf /usr/local /usr/src/
-+	sudo mkdir -p /usr/local/lib
-+	sudo mv "$HOME/android" /usr/local/lib/
- 
- 	# https://github.com/actions/runner-images/issues/709#issuecomment-612569242
- 	sudo rm -rf "$AGENT_TOOLSDIRECTORY"
