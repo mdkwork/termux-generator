@@ -95,7 +95,7 @@ jobs:
         run: echo "TERMUX_APP__PACKAGE_NAME=--name ${{ github.event.inputs.name }}" >> $GITHUB_ENV
       - name: Set --user-path
         if: "${{ github.event.inputs.user-path != '' }}"
-        run: echo "TERMUX_APP__PACKAGE_NAME=--user-path ${{ github.event.inputs.user-path }}" >> $GITHUB_ENV
+        run: echo "TERMUX_APP__USER_PATH=--user-path ${{ github.event.inputs.user-path }}" >> $GITHUB_ENV
       - name: Set --type
         if: "${{ github.event.inputs.type != '' }}"
         run: echo "TERMUX_APP_TYPE=--type ${{ github.event.inputs.type }}" >> $GITHUB_ENV
@@ -141,17 +141,23 @@ jobs:
       - name: Set --plugin
         if: "${{ github.event.inputs.plugin != '' }}"
         run: echo "PLUGIN=--plugin ${{ github.event.inputs.plugin }}" >> $GITHUB_ENV
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-      - name: Install opencode
-        run: npm install -g @opencode/cli
-      - name: Run Build with Agent
+      - name: Build Termux with Auto-Retry
         env:
-          BUILD_ARGS: ${{ env.ADDITIONAL_PACKAGES }} ${{ env.TERMUX_APP__PACKAGE_NAME }} ${{ env.TERMUX_APP_TYPE }} ${{ env.BOOTSTRAP_ARCHITECTURES }} ${{ env.DISABLE_BOOTSTRAP_SECOND_STAGE }} ${{ env.ENABLE_SSH_SERVER }} ${{ env.DISABLE_BOOTSTRAP }} ${{ env.DISABLE_TERMINAL }} ${{ env.DISABLE_TASKER }} ${{ env.DISABLE_FLOAT }} ${{ env.DISABLE_WIDGET }} ${{ env.DISABLE_API }} ${{ env.DISABLE_BOOT }} ${{ env.DISABLE_STYLING }} ${{ env.DISABLE_GUI }} ${{ env.DISABLE_X11 }} ${{ env.PLUGIN }}
+          BUILD_ARGS: ${{ env.ADDITIONAL_PACKAGES }} ${{ env.TERMUX_APP__PACKAGE_NAME }} ${{ env.TERMUX_APP__USER_PATH }} ${{ env.TERMUX_APP_TYPE }} ${{ env.BOOTSTRAP_ARCHITECTURES }} ${{ env.DISABLE_BOOTSTRAP_SECOND_STAGE }} ${{ env.ENABLE_SSH_SERVER }} ${{ env.DISABLE_BOOTSTRAP }} ${{ env.DISABLE_TERMINAL }} ${{ env.DISABLE_TASKER }} ${{ env.DISABLE_FLOAT }} ${{ env.DISABLE_WIDGET }} ${{ env.DISABLE_API }} ${{ env.DISABLE_BOOT }} ${{ env.DISABLE_STYLING }} ${{ env.DISABLE_GUI }} ${{ env.DISABLE_X11 }} ${{ env.PLUGIN }}
         run: |
-          opencode run "Run the build according to the instructions in opencode.md. The build arguments are: $BUILD_ARGS"
+          for i in {1..3}; do
+            echo "--- Attempt $i ---"
+            if [ $i -eq 1 ]; then
+              ./build-termux.sh $BUILD_ARGS && exit 0
+            else
+              echo "Build failed. Retrying with --dirty to skip downloads/patches..."
+              ./build-termux.sh --dirty $BUILD_ARGS && exit 0
+            fi
+            echo "Build failed. Retrying in 15 seconds..."
+            sleep 15
+          done
+          echo "All 3 build attempts failed."
+          exit 1
       - name: Upload artifacts
         uses: actions/upload-artifact@v4.6.0
         with:
