@@ -24,6 +24,7 @@ replace_termux_name() {
     local targetdir="$1"
     local replacement_name="$2"
     local app_name="${3:-Termux}"
+    local app_name_escaped=$(printf '%s\n' "$app_name" | sed -e 's/[\/&|]/\\&/g')
 
     if [[ "$replacement_name" == "com.termux" ]] && [[ "$app_name" == "Termux" ]]; then
         return
@@ -37,9 +38,9 @@ replace_termux_name() {
     # Nur Textdateien bearbeiten, um Fehler zu vermeiden
     local file
     find . -type f -exec file {} + | grep "text" | cut -d: -f1 | while read -r file; do
-        portable_sed_i -e "s|>Termux<|>$app_name<|g" \
-                       -e "s|\"Termux\"|\"$app_name\"|g" \
-                       -e "s|Termux:|$app_name:|g" \
+        portable_sed_i -e "s|>Termux<|>$app_name_escaped<|g" \
+                       -e "s|\"Termux\"|\"$app_name_escaped\"|g" \
+                       -e "s|Termux:|$app_name_escaped:|g" \
                        -e "s|com\.termux|$replacement_name|g" \
                        -e "s|com_termux|$replacement_name_underscore|g" \
                        -e '/http/!s|com/termux|'$replacement_name_slash'|g' "$file"
