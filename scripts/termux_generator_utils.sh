@@ -21,12 +21,14 @@ apply_patches() {
 }
 
 replace_termux_name() {
-    if [[ "$TERMUX_APP__PACKAGE_NAME" == "com.termux" ]]; then
-        return
-    fi
     local targetdir="$1"
     local replacement_name="$2"
     local app_name="${3:-Termux}"
+
+    if [[ "$replacement_name" == "com.termux" ]] && [[ "$app_name" == "Termux" ]]; then
+        return
+    fi
+
     local replacement_name_underscore="$(echo "$replacement_name" | tr . _)"
     local replacement_name_slash="$(echo "$replacement_name" | tr . /)"
 
