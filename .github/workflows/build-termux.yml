@@ -141,26 +141,17 @@ jobs:
       - name: Set --plugin
         if: "${{ github.event.inputs.plugin != '' }}"
         run: echo "PLUGIN=--plugin ${{ github.event.inputs.plugin }}" >> $GITHUB_ENV
-      - name: Build Termux
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install opencode
+        run: npm install -g @opencode/cli
+      - name: Run Build with Agent
+        env:
+          BUILD_ARGS: ${{ env.ADDITIONAL_PACKAGES }} ${{ env.TERMUX_APP__PACKAGE_NAME }} ${{ env.TERMUX_APP_TYPE }} ${{ env.BOOTSTRAP_ARCHITECTURES }} ${{ env.DISABLE_BOOTSTRAP_SECOND_STAGE }} ${{ env.ENABLE_SSH_SERVER }} ${{ env.DISABLE_BOOTSTRAP }} ${{ env.DISABLE_TERMINAL }} ${{ env.DISABLE_TASKER }} ${{ env.DISABLE_FLOAT }} ${{ env.DISABLE_WIDGET }} ${{ env.DISABLE_API }} ${{ env.DISABLE_BOOT }} ${{ env.DISABLE_STYLING }} ${{ env.DISABLE_GUI }} ${{ env.DISABLE_X11 }} ${{ env.PLUGIN }}
         run: |
-          ./build-termux.sh \
-                $ADDITIONAL_PACKAGES \
-                $TERMUX_APP__PACKAGE_NAME \
-                $TERMUX_APP_TYPE \
-                $BOOTSTRAP_ARCHITECTURES \
-                $DISABLE_BOOTSTRAP_SECOND_STAGE \
-                $ENABLE_SSH_SERVER \
-                $DISABLE_BOOTSTRAP \
-                $DISABLE_TERMINAL \
-                $DISABLE_TASKER \
-                $DISABLE_FLOAT \
-                $DISABLE_WIDGET \
-                $DISABLE_API \
-                $DISABLE_BOOT \
-                $DISABLE_STYLING \
-                $DISABLE_GUI \
-                $DISABLE_X11 \
-                $PLUGIN
+          opencode run "Run the build according to the instructions in opencode.md. The build arguments are: $BUILD_ARGS"
       - name: Upload artifacts
         uses: actions/upload-artifact@v4.6.0
         with:
