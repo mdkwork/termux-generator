@@ -94,7 +94,7 @@ patch_bootstraps() {
     # so that patch must apply after the bootstraps' name replacement has completed, but the apps contain the
     # string "com.termux" in their code in many more places than the bootstraps do, so it's easier to patch them first.
     if [[ "$TERMUX_APP__PACKAGE_NAME" != "com.termux" ]]; then
-        replace_termux_name termux-packages-main "$TERMUX_APP__PACKAGE_NAME"
+        replace_termux_name termux-packages-main "$TERMUX_APP__PACKAGE_NAME" "$TERMUX_APP__NAME"
     fi
 
     apply_patches "$TERMUX_APP_TYPE-patches/bootstrap-patches" termux-packages-main
@@ -104,6 +104,7 @@ patch_bootstraps() {
 	fi
 
 	echo "TERMUX_APP__USER_PATH=$TERMUX_APP__USER_PATH" >> termux-packages-main/scripts/properties.sh
+	echo "TERMUX__NAME=\"$TERMUX_APP__NAME\"" >> termux-packages-main/scripts/properties.sh
 
     portable_sed_i -e "s|termux-package-builder|$TERMUX_GENERATOR_CONTAINER_NAME|g" termux-packages-main/scripts/run-docker.sh
 
@@ -148,7 +149,7 @@ patch_apps() {
 	fi
 
     if [[ "$TERMUX_APP__PACKAGE_NAME" != "com.termux" ]]; then
-		replace_termux_name termux-apps-main "$TERMUX_APP__PACKAGE_NAME"
+		replace_termux_name termux-apps-main "$TERMUX_APP__PACKAGE_NAME" "$TERMUX_APP__NAME"
 
 		migrate_termux_folder_tree termux-apps-main "$TERMUX_APP__PACKAGE_NAME"
     fi

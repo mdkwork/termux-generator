@@ -26,6 +26,7 @@ replace_termux_name() {
     fi
     local targetdir="$1"
     local replacement_name="$2"
+    local app_name="${3:-Termux}"
     local replacement_name_underscore="$(echo "$replacement_name" | tr . _)"
     local replacement_name_slash="$(echo "$replacement_name" | tr . /)"
 
@@ -34,7 +35,10 @@ replace_termux_name() {
     # Nur Textdateien bearbeiten, um Fehler zu vermeiden
     local file
     find . -type f -exec file {} + | grep "text" | cut -d: -f1 | while read -r file; do
-        portable_sed_i -e "s|com\.termux|$replacement_name|g" \
+        portable_sed_i -e "s|>Termux<|>$app_name<|g" \
+                       -e "s|\"Termux\"|\"$app_name\"|g" \
+                       -e "s|Termux:|$app_name:|g" \
+                       -e "s|com\.termux|$replacement_name|g" \
                        -e "s|com_termux|$replacement_name_underscore|g" \
                        -e '/http/!s|com/termux|'$replacement_name_slash'|g' "$file"
     done
