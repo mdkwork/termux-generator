@@ -221,10 +221,14 @@ if [ -z "${DO_NOT_CLEAN}" ]; then
         build_termux_x11
         move_termux_x11_deb
     fi
-    if [ -z "${DISABLE_BOOTSTRAP}" ]; then
-        build_bootstraps
-        move_bootstraps
-    fi
+fi
+
+# Bootstraps are built outside the clean block so that --dirty (used for CI
+# retries) still builds them, resuming from the cached output/ directory.
+# Must run before build_apps, since move_bootstraps moves them into its assets.
+if [ -z "${DISABLE_BOOTSTRAP}" ]; then
+    build_bootstraps
+    move_bootstraps
 fi
 
 if [[ "$TERMUX_APP_TYPE" == "f-droid" ]] || [ -z "${DISABLE_TERMINAL}" ]; then
